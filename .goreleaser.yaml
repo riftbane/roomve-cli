@@ -1,0 +1,29 @@
+# Release of wr: `git tag v0.1.0 && git push --tags` and the release workflow does the rest.
+version: 2
+project_name: wr
+
+builds:
+  - main: ./cmd/wr
+    binary: wr
+    env: [CGO_ENABLED=0]
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    flags: [-trimpath]
+    ldflags:
+      - -s -w -X github.com/riftbane/roomve-cli/internal/cmd.Version={{ .Version }}
+
+archives:
+  - formats: [tar.gz]
+    name_template: "wr_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+    files: [README.md, LICENSE]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc
+  filters:
+    exclude: ["^docs:", "^test:"]
